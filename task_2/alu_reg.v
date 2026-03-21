@@ -44,14 +44,13 @@ assign result_o = tmp_res;
 // d-trigger for saving value of signal 'valid_i'
 reg saved_valid;
 reg tmp_val;
-always @(posedge clk_i) begin 
+always @(posedge clk_i) begin     
     if (rst_i) begin // synchronous reset of d_trigger
-        saved_valid <= 0;
+        saved_valid = 0;
     end
     else begin 
         saved_valid <= valid_i;
     end
-
     tmp_val <= saved_valid;
 end
 assign valid_o = tmp_val;

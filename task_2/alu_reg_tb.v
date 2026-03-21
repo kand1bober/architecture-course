@@ -4,7 +4,7 @@ module alu_register_tb;
 
 parameter WIDTH = 8;
 
-// входы
+// inputs
 reg clk;
 reg rst;
 reg valid_i;
@@ -12,7 +12,7 @@ reg [WIDTH-1:0] first_i;
 reg [WIDTH-1:0] second_i;
 reg [1:0] opcode_i;
 
-// выходы (ВАЖНО: wire!)
+// outputs
 wire valid_o;
 wire [WIDTH-1:0] result_o;
 
@@ -42,30 +42,21 @@ initial begin
 end
 
 //
-// MONITOR
-//
-initial begin
-    $display("time | rst valid_i valid_o | a b op | result");
-    $monitor("%4t |  %b     %b      %b   | %3d %3d %2b | %3d",
-        $time, rst, valid_i, valid_o,
-        first_i, second_i, opcode_i, result_o);
-end
-
-//
-// TASK: отправка операции
+// TASK: send operation
 //
 task apply_op;
     input [WIDTH-1:0] a;
     input [WIDTH-1:0] b;
     input [1:0] op;
 begin
-    @(posedge clk);
+    @(negedge clk);
+
     valid_i  = 1;
     first_i  = a;
     second_i = b;
     opcode_i = op;
 
-    @(posedge clk);
+    @(negedge clk);
     valid_i = 0;
 end
 endtask
@@ -84,7 +75,6 @@ initial begin
 
     $display("\n=== RESET PHASE ===");
 
-    // держим reset
     repeat (3) @(posedge clk);
     rst = 0;
 
@@ -110,12 +100,12 @@ initial begin
     // --------------------------
     apply_op(8'hF0, 8'h0F, 2'b11);
 
-    // подождать pipeline
+    // wait
     repeat (6) @(posedge clk);
 
     $display("\n=== VALID GAP TEST ===");
 
-    // проверка: valid_i = 0 → ничего не происходит
+    // проверка: valid_i = 0 => nothing happens
     @(posedge clk);
     valid_i = 0;
     first_i = 100;
@@ -126,10 +116,10 @@ initial begin
 
     $display("\n=== RESET DURING WORK ===");
 
-    // операция перед reset
+    // TEST RESET with operation
     apply_op(7, 1, 2'b00);
 
-    // включаем reset
+    // rst = 1
     @(posedge clk);
     rst = 1;
 
